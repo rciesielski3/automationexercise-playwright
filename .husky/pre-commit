@@ -1,0 +1,8 @@
+npx lint-staged
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is required for staged secret scanning: https://github.com/gitleaks/gitleaks#installing" >&2
+  exit 1
+fi
+
+git diff --cached --no-ext-diff --unified=0 | gitleaks stdin --redact --no-banner
