@@ -35,16 +35,31 @@ export async function getLiveJson(
     );
   }
 
-  if (typeof body === "object" && body !== null && "responseCode" in body) {
-    const responseCode = (body as Record<string, unknown>).responseCode;
-    if (typeof responseCode === "number" && responseCode !== 200) {
-      throw new Error(
-        `[infrastructure] GET ${path} returned API response code ${String(responseCode)}`,
-      );
-    }
-  }
+  assertSuccessfulApiResponseCode(body, path);
 
   return body;
+}
+
+export function assertSuccessfulApiResponseCode(
+  body: unknown,
+  path: string,
+): void {
+  if (typeof body !== "object" || body === null || !("responseCode" in body)) {
+    return;
+  }
+
+  const responseCode = body.responseCode;
+  if (typeof responseCode !== "number") {
+    throw new Error(
+      `[infrastructure] GET ${path} returned a non-numeric API response code`,
+    );
+  }
+
+  if (responseCode !== 200) {
+    throw new Error(
+      `[infrastructure] GET ${path} returned API response code ${String(responseCode)}`,
+    );
+  }
 }
 
 export async function openLivePage(page: Page, path: string): Promise<void> {
