@@ -66,4 +66,50 @@ test.describe("catalog page against a deterministic API mock", () => {
     await expect(page.getByRole("listitem")).toHaveCount(0);
     expect(requests.unexpected).toEqual([]);
   });
+
+  test("reports a network failure as unreachable, not as an HTTP error", async ({
+    page,
+  }) => {
+    const requests = await mockCatalog(page, {
+      status: 200,
+      body: {},
+      abort: true,
+    });
+
+    await page.goto(MOCK_CATALOG_URL);
+
+    await expect(page.getByRole("alert")).toHaveText(
+      "Could not reach the catalog. Check your connection and try again.",
+    );
+    await expect(page.getByRole("status")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+    expect(requests.paths).toEqual(["/", "/api/products"]);
+    expect(requests.unexpected).toEqual([]);
+  });
+
+  test("keeps the loading state while the API is held, then renders data", async ({
+    page,
+  }) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const requests = await mockCatalog(page, {
+      status: 200,
+      body: { products: [{ id: 1, name: "Late product" }] },
+      gate,
+    });
+
+    await page.goto(MOCK_CATALOG_URL);
+
+    await expect(page.getByRole("status")).toHaveText("Loading catalog");
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+
+    release();
+
+    await expect(page.getByRole("status")).toHaveText("Loaded 1 product");
+    await expect(page.getByRole("listitem")).toHaveText("Late product");
+    expect(requests.unexpected).toEqual([]);
+  });
 });
