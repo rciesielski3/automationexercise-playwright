@@ -16,7 +16,7 @@ npx playwright install chromium
 Uruchamianie testów:
 
 ```bash
-npm test                 # deterministyczne testy z lokalnymi mockami (dane, pusta lista, 4xx, 5xx)
+npm test                 # deterministyczne testy z lokalnymi mockami (dane, pusta lista, 4xx, 5xx, abort sieci, wstrzymana odpowiedź)
 npm run test:ui          # live smoke UI na Automation Exercise
 npm run test:api         # live, odczytujące testy API
 npm run test:live        # oba zestawy live
@@ -44,7 +44,7 @@ odczytujących testów katalogu produktów i marek:
 
 - UI: `GET /products`, wyszukiwanie (`/products?search=…`, GET inicjowany z formularza) oraz `GET /product_details/{id}` otwierane z listy; testy nie zależą od konkretnego produktu — wyszukiwanie sprawdza zachowanie (są wyniki / brak wyników), szczegóły: cena, dostępność, stan, marka. Znane ograniczenie: pole wyszukiwania ma przycisk bez nazwy dostępnej, więc jest wskazywany przez `#submit_search`;
 - API: udokumentowane `GET /api/productsList` i `GET /api/brandsList`;
-- deterministyczne mocki (dane, pusta lista, błędy 4xx/5xx) działają lokalnie na własnej stronie i nie wysyłają żądań do serwisu; nie dowodzą zachowania prawdziwego sklepu.
+- deterministyczne mocki (dane, pusta lista, błędy 4xx/5xx, abort sieci, wstrzymana odpowiedź) działają lokalnie na własnej stronie i nie wysyłają żądań do serwisu; nie dowodzą zachowania prawdziwego sklepu.
 
 Nie należy:
 

@@ -5,6 +5,10 @@ const MOCK_ORIGIN = "http://mock.test";
 export interface MockCatalogApi {
   status: number;
   body: unknown;
+  /** Transport failure: the connection is aborted, no HTTP response exists. */
+  abort?: boolean;
+  /** The API response is held until this promise resolves (no timers). */
+  gate?: Promise<void>;
 }
 
 export interface MockCatalogRequests {
@@ -48,6 +52,8 @@ const PAGE_HTML = `<!doctype html>
             list.append(item);
           }
         }
+      }).catch(() => {
+        fail('Could not reach the catalog. Check your connection and try again.');
       });
     </script>
   </body>
@@ -74,6 +80,11 @@ export async function mockCatalog(
       if (pathname === "/") {
         await route.fulfill({ contentType: "text/html", body: PAGE_HTML });
       } else if (pathname === "/api/products") {
+        await api.gate;
+        if (api.abort) {
+          await route.abort("connectionreset");
+          return;
+        }
         await route.fulfill({
           status: api.status,
           contentType: "application/json",
