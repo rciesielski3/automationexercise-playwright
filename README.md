@@ -16,7 +16,7 @@ npx playwright install chromium
 Uruchamianie testów:
 
 ```bash
-npm test                 # deterministyczny test z lokalnym mockiem
+npm test                 # deterministyczne testy z lokalnymi mockami (dane, pusta lista, 4xx, 5xx)
 npm run test:ui          # live smoke UI na Automation Exercise
 npm run test:api         # live, odczytujące testy API
 npm run test:live        # oba zestawy live
@@ -27,11 +27,11 @@ npm run verify           # pełny lokalny quality gate
 ```
 
 Testy `test:ui`, `test:api` i `test:live` wymagają dostępu do publicznego serwisu i nie są
-częścią wymaganego gate'a CI. Test mockowany nie wymaga połączenia z Automation Exercise.
+częścią wymaganego gate'a CI. Testy mockowane nie wymagają połączenia z Automation Exercise.
 
 ## Podejście do jakości
 
-`npm run verify` sprawdza formatowanie, strict ESLint, TypeScript i deterministyczny test mockowany.
+`npm run verify` sprawdza formatowanie, strict ESLint, TypeScript i deterministyczne testy mockowane.
 CI uruchamia ten gate oraz osobne PR-title, dependency audit i gitleaks checks. Lokalne Husky hooks
 uruchamiają format/lint staged plików, skan sekretów i walidację Conventional Commit. Do hooka
 pre-commit potrzebujesz [gitleaks](https://github.com/gitleaks/gitleaks#installing).
@@ -44,7 +44,7 @@ odczytujących testów katalogu produktów i marek:
 
 - UI: `GET /products`;
 - API: udokumentowane `GET /api/productsList` i `GET /api/brandsList`;
-- deterministyczny przykład mockowania działa lokalnie i nie wysyła żądań do serwisu.
+- deterministyczne mocki (dane, pusta lista, błędy 4xx/5xx) działają lokalnie na własnej stronie i nie wysyłają żądań do serwisu; nie dowodzą zachowania prawdziwego sklepu.
 
 Nie należy:
 
@@ -78,13 +78,13 @@ opisane w [PLAN.md](PLAN.md).
 
 ## Mapowanie: repo źródłowe → testy Automation Exercise
 
-| Koncept źródłowy                                | Adaptacja w tym repo                                                 | Weryfikowalny dowód                                                                                      | Granica                                                            |
-| ----------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Rozdzielenie testów, fixture'ów i Page Objectów | Granice odpowiedzialności dopasowane do niewielkiego suite'a         | [praktyka separacji](docs/practices/separation-of-concerns.md)                                           | Nie dodawać warstw bez konkretnego przypadku                       |
-| Stabilne selektory i asercje zachowania         | Lokatory semantyczne w teście UI i asercje kontraktu w API           | [praktyka lokatorów](docs/practices/locators-and-assertions.md) i [test UI](tests/ui/catalog.ui.spec.ts) | Dane live mogą zmieniać się bez zapowiedzi                         |
-| Oczekiwanie na stan/zdarzenie                   | Auto-waiting Playwright i asercje stanu                              | [test UI](tests/ui/catalog.ui.spec.ts)                                                                   | Timeout ma limitować oczekiwanie, nie maskować brak synchronizacji |
-| Kontrola zapisów i niezależność                 | Live tylko GET; lokalny route mock do deterministycznego scenariusza | [test mockowany](tests/mock/catalog.mock.spec.ts) i [testy API](tests/api/catalog.api.spec.ts)           | Publiczny cel nie służy do sprawdzania zapisów                     |
-| Diagnostyka i klasy błędów                      | Rozdzielenie błędów infrastruktury od asercji produktu               | [pomocnik live](tests/support/live.ts)                                                                   | Współdzielone demo nadal może zmienić kontrakt                     |
+| Koncept źródłowy                                | Adaptacja w tym repo                                         | Weryfikowalny dowód                                                                                                                      | Granica                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Rozdzielenie testów, fixture'ów i Page Objectów | Granice odpowiedzialności dopasowane do niewielkiego suite'a | [praktyka separacji](docs/practices/separation-of-concerns.md)                                                                           | Nie dodawać warstw bez konkretnego przypadku                       |
+| Stabilne selektory i asercje zachowania         | Lokatory semantyczne w teście UI i asercje kontraktu w API   | [praktyka lokatorów](docs/practices/locators-and-assertions.md) i [test UI](tests/ui/catalog.ui.spec.ts)                                 | Dane live mogą zmieniać się bez zapowiedzi                         |
+| Oczekiwanie na stan/zdarzenie                   | Auto-waiting Playwright i asercje stanu                      | [test UI](tests/ui/catalog.ui.spec.ts)                                                                                                   | Timeout ma limitować oczekiwanie, nie maskować brak synchronizacji |
+| Kontrola zapisów i niezależność                 | Live tylko GET; lokalne route mocki stanów empty/4xx/5xx     | [testy mockowane](tests/mock/catalog.mock.spec.ts), [helper](tests/support/mock-catalog.ts) i [testy API](tests/api/catalog.api.spec.ts) | Publiczny cel nie służy do sprawdzania zapisów                     |
+| Diagnostyka i klasy błędów                      | Rozdzielenie błędów infrastruktury od asercji produktu       | [pomocnik live](tests/support/live.ts)                                                                                                   | Współdzielone demo nadal może zmienić kontrakt                     |
 
 ## Przydatne linki
 
